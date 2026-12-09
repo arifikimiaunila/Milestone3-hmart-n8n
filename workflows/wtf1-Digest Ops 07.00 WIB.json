@@ -1,0 +1,275 @@
+{
+  "name": "wtf1-Digest Ops 07.00 WIB",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 7 * * *"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        64
+      ],
+      "id": "39eed46c-7a38-48d0-a970-af960875feaa",
+      "name": "Jadwal Digest 07.00 WIB"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"alasan_batal_teratas\": \"={{ $json.cancel_reason ?? $json.alasan_batal_teratas ?? 'tidak ada data' }}\",\n  \"jumlah_batal\": \"={{ $json.cancelled }}\",\n  \"tanggal_kpi\": \"={{ $json.tanggal }}\"\n}",
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        560,
+        16
+      ],
+      "id": "b2fd0594-8254-4484-b265-9f9b17c05b3f",
+      "name": "Alasan Batal Teratas"
+    },
+    {
+      "parameters": {
+        "language": "pythonNative",
+        "pythonCode": "base = _items[0][\"json\"]\n\nalasan = base.get(\"alasan_batal_teratas\") or base.get(\"top_cancel_reason\") or \"stok_habis\"\njumlah = base.get(\"jumlah_batal\") or base.get(\"cancelled\") or 0\ntanggal = base.get(\"tanggal_kpi\") or base.get(\"tanggal\") or \"\"\n\ntop_merchant = \"\"\ntop_merchant_batal = -1\nfor item in _items:\n  j = item[\"json\"]\n  raw = j.get(\"cancelled\")\n  try:\n    val = int(float(str(raw)))\n  except:\n    val = 0\n  if j.get(\"merchant_id\") and val > top_merchant_batal:\n    top_merchant_batal = val\n    top_merchant = str(j.get(\"merchant_id\")) + \" - \" + str(j.get(\"name\") or \"\")\n\nbase[\"digest_alasan\"] = \"Alasan batal teratas: \" + str(alasan) + \" (\" + str(jumlah) + \" order) tanggal \" + str(tanggal) + \". Merchant teratas: \" + top_merchant\n\nfor item in _items:\n  item[\"json\"][\"my_new_field\"] = 1\n  item[\"json\"][\"myNewField\"] = 1\n\nreturn [_items[0]]"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        736,
+        -32
+      ],
+      "id": "3efed663-3253-438e-bb8c-4a118e4bdf1e",
+      "name": "Tambah Alasan ke Digest"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://mock-api:8080/notify",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Api-Key",
+              "value": "h8mart-mock-key"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "parse_mode",
+              "value": "=HTML"
+            },
+            {
+              "name": "text",
+              "value": "=📊 <b>H8Mart Digest Harian - {{ $json.tanggal_kpi }}</b>\\n\\nTotal Order: {{ $json.total_order }}\\nDelivered: {{ $json.delivered }}\\nCancelled: {{ $json.cancelled }}\\nFailed: {{ $json.failed }}\\nActive: {{ $json.active }}\\n\\nCancel Rate: {{ $json.cancel_rate_pct }}%\\nDelivered Rate: {{ $json.delivered_rate_pct }}%\\n\\nGMV Total: Rp {{ $json.gmv_total }}\\nGMV Delivered: Rp {{ $json.gmv_delivered }}\\nAvg Order: Rp {{ $json.avg_order_value_delivered }}\\nTotal Refunded: Rp {{ $json.total_refunded }}\\n\\nOntime: {{ $json.ontime_pct }}%\\nAvg Delivery: {{ $json.avg_delivery_minutes }} mnt\\nLate: {{ $json.late_deliveries }} order\\n\\n{{ $json.digest_alasan }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1104,
+        16
+      ],
+      "id": "4cae0b66-c863-4517-8bfc-d3b063781b42",
+      "name": "Kirim Digest Notification"
+    },
+    {
+      "parameters": {
+        "errorMessage": "Digest Kosong: tidak ada data KPI untuk hari_data_terakhir. Workflow dihentikan, digest tidak dikirim ke Telegram."
+      },
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        544,
+        224
+      ],
+      "id": "65f33198-d9be-4516-b60e-2807182faced",
+      "name": "Digest Kosong"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "WITH dt AS (\n  SELECT MAX(hari_data_terakhir) AS tgl\n  FROM core.data_info\n)\nSELECT\n  (SELECT tgl FROM dt) AS tanggal,\n  COUNT(*) AS total_order,\n  COUNT(*) FILTER (WHERE status = 'delivered') AS delivered,\n  COUNT(*) FILTER (WHERE status = 'cancelled') AS cancelled,\n  COUNT(*) FILTER (WHERE status = 'failed') AS failed,\n  COUNT(*) FILTER (WHERE status = 'active') AS active,\n  COALESCE(SUM(total_amount), 0) AS gmv_total,\n  COALESCE(SUM(total_amount) FILTER (WHERE status = 'delivered'), 0) AS gmv_delivered,\n  ROUND(100.0 * COUNT(*) FILTER (WHERE status = 'cancelled') / NULLIF(COUNT(*), 0), 2) AS cancel_rate_pct,\n  ROUND(100.0 * COUNT(*) FILTER (WHERE status = 'delivered') / NULLIF(COUNT(*), 0), 2) AS delivered_rate_pct\nFROM core.orders\nWHERE order_date = (SELECT tgl FROM dt);",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.7,
+      "position": [
+        176,
+        64
+      ],
+      "id": "0223ba4f-1e67-41bc-9e21-a74e07a656b9",
+      "name": "Hitung KPI harian",
+      "credentials": {
+        "postgres": {
+          "id": "sP8WLLaej30IstZq",
+          "name": "Postgres account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "1ba0f507-4030-461a-8700-9a65375aa668",
+              "leftValue": "={{ $json.total_order ?? 0 }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        368,
+        64
+      ],
+      "id": "deca5aef-29eb-4079-b6ac-517f1400f6ac",
+      "name": "Digest Kosong?"
+    },
+    {
+      "parameters": {
+        "chatId": "-1005641311002",
+        "text": "=📊 <b>H8Mart Digest Harian - {{ $json.tanggal_kpi ?? $json.hari_data_terakhir ?? 'kemarin' }}</b>\n\nTotal Order: {{ $json.total_order ?? 0 }}\nDelivered: {{ $json.delivered ?? 0 }}\nCancelled: {{ $json.cancelled ?? 0 }}\nFailed: {{ $json.failed ?? 0 }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        928,
+        16
+      ],
+      "id": "8b0a7f9f-b091-4a41-8fe0-acafaa783296",
+      "name": "Kirim Digest Telegram",
+      "webhookId": "e6c76acb-12f7-451b-b9d7-426a3270f402",
+      "credentials": {
+        "telegramApi": {
+          "id": "CBeIaymwr9lgwTSR",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Jadwal Digest 07.00 WIB": {
+      "main": [
+        [
+          {
+            "node": "Hitung KPI harian",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Alasan Batal Teratas": {
+      "main": [
+        [
+          {
+            "node": "Tambah Alasan ke Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tambah Alasan ke Digest": {
+      "main": [
+        [
+          {
+            "node": "Kirim Digest Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hitung KPI harian": {
+      "main": [
+        [
+          {
+            "node": "Digest Kosong?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Digest Kosong?": {
+      "main": [
+        [
+          {
+            "node": "Alasan Batal Teratas",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Digest Kosong",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kirim Digest Telegram": {
+      "main": [
+        [
+          {
+            "node": "Kirim Digest Notification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "IUnd0zU1eDzrawBl",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "de80b112-0847-45ab-9d2f-9459770489d0",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d9037ffe41184eccdaf12c446bd9152c9f29f44ef529037b798e43621619d71d"
+  },
+  "nodeGroups": [],
+  "id": "ztKImpc9sWg86yhy",
+  "tags": []
+}
