@@ -29,6 +29,19 @@ Rumus biaya tunai:
 
 Opsi yang dipilih dan alasannya (dua alasan teknis atau bisnis, dan satu syarat kepatuhan yang relevan untuk data order dan pelanggan):
 
+**Alasan 1 — Teknis:**
+Workflow WF1–WF5 sudah berjalan di n8n self-hosted. Dengan self-hosted, `compose.yaml` yang sama bisa dipindahkan dari laptop ke VPS tanpa membangun ulang workflow, dan semua service (n8n, postgres, postgrest, mock-api, nginx, prometheus) berada dalam satu network internal sehingga antar-service bisa saling panggil pakai nama service (`http://pushgateway:9091`, `postgres:5432`) tanpa terekspos ke internet.
+
+**Alasan 2 — Bisnis:**
+Biaya bulanan bersifat flat per VPS dan tidak naik mengikuti jumlah eksekusi / workflow aktif, berbeda dengan n8n Cloud yang biayanya naik per eksekusi. Untuk skala H8Mart (sinkron tiap 15 menit + WF3 AI Agent + WF4 approval), model flat ini lebih mudah diprediksi dan lebih murah dalam 12 bulan.
+
+**Syarat Kepatuhan — Data Order dan Pelanggan:**
+Data order dan pelanggan (nama, alamat, telepon, isi order) tidak boleh keluar dari VPS dan tidak boleh dikirim ke layanan pihak ketiga. Karena itu:
+- PostgreSQL hanya dibuka di `127.0.0.1:5440`, tidak dibuka ke publik
+- Akses DB dipisah least-privilege: `mcp_reader` hanya SELECT untuk WF2/WF3, `ops_writer` hanya tulis tabel yang dibutuhkan WF1/WF4/WF5
+- Credential hanya disimpan di n8n Credentials / `.env`, tidak di node, Code, atau repo
+- Metrik ke Prometheus/Pushgateway hanya berisi agregat (`merchants_total`, `rows_synced`, `new_stockouts`), tanpa data pribadi pelanggan
+
 ## 3. Rencana Deployment (final)
 
 | Item | Nilai |
