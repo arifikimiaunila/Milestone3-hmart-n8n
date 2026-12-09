@@ -19,7 +19,7 @@ config:
       bottom: 12
 ---
 flowchart LR
-    A([ISI]) --> B[ISI]
+    A([Schedule Trigger<br/>Tiap 15 Menit<br/>Jadwal Sinkron 15 Menit]) --> B[WF1 Sinkron<br/>Tarik Merchant Stock API<br/>+ Payment API<br/>Simpan ke PostgreSQL]
     linkStyle default stroke-width:3px
     classDef navy fill:#1C4587,stroke:#1C4587,color:#FFFFFF
     classDef orange fill:#F06634,stroke:#F06634,color:#FFFFFF
