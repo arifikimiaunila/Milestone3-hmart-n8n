@@ -1,4 +1,4 @@
-# H8Mart Quick-Commerce Ops · [Nama Kalian]
+# H8Mart Quick-Commerce Ops · Arif Irawan
 
 > Template README solusi (final). Isi langsung berkas ini; `README.md` soal di root tidak diubah.
 > README harus cukup bagi penilai untuk menjalankan dan memverifikasi solusi tanpa bertanya.
@@ -9,7 +9,6 @@ H8Mart Quick-Commerce Ops mengotomatisasi sinkron stok, intake order, digest har
 
 ## 2. Arsitektur
 
-```mermaid
 ---
 config:
   look: classic
@@ -19,14 +18,14 @@ config:
       bottom: 12
 ---
 flowchart LR
-    A([ISI]) --> B[ISI]
+    A([Schedule Trigger<br/>Tiap 15 Menit<br/>Jadwal Sinkron 15 Menit]) --> B[WF1 Sinkron<br/>Tarik Merchant Stock API<br/>+ Payment API<br/>Simpan ke PostgreSQL]
     linkStyle default stroke-width:3px
     classDef navy fill:#1C4587,stroke:#1C4587,color:#FFFFFF
     classDef orange fill:#F06634,stroke:#F06634,color:#FFFFFF
     classDef opt fill:none,stroke:#F06634,stroke-width:3px,stroke-dasharray:6 4
     class A orange
     class B navy
-```
+---
 
 ## 3. Daftar Workflow
 
