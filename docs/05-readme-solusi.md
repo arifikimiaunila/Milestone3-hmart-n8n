@@ -9,6 +9,7 @@ H8Mart Quick-Commerce Ops mengotomatisasi sinkron stok, intake order, digest har
 
 ## 2. Arsitektur
 
+```mermaid
 ---
 config:
   look: classic
