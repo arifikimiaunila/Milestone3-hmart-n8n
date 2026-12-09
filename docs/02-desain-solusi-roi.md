@@ -12,6 +12,7 @@
 
 ```mermaid
 ---
+---
 config:
   look: classic
   flowchart:
@@ -20,13 +21,13 @@ config:
       bottom: 12
 ---
 flowchart LR
-    S([Schedule ISI]) --> WF1[WF1 ISI]
-    H([Webhook ISI]) --> WF1
-    WF1 -->|ISI| WF2[WF2 ISI]
-    WF3[WF3 ISI] -->|ISI| WF2
-    EVT([Event ISI]) --> WF4[WF4 ISI]
-    WF2 --- DB[(PostgreSQL)]
-    WF1 -. gagal .-> WF5[WF5 ISI]
+    S([Schedule Trigger<br/>Tiap 15 Menit<br/>Jadwal Sinkron 15 Menit]) --> WF1[WF1 Sinkron<br/>Tarik Merchant Stock API<br/>+ Payment API<br/>Simpan ke PostgreSQL]
+    H([Webhook Trigger<br/>Manual dari Console<br/>/ Tombol Sinkron]) --> WF1
+    WF1 -->|Data stok & order<br/>tersimpan di core.*| WF2[WF2 MCP Server<br/>Baca KPI Merchant<br/>via mcp_reader<br/>core.* + ops.*]
+    WF3[WF3 AI Agent Merchant<br/>Telegram / Console<br/>Tool: KPI, Alasan Batal,<br/>Status Stok] -->|Panggil Tool MCP<br/>Tanya KPI / Alasan Batal| WF2
+    EVT([Event Pengajuan Refund<br/>dari Console / Merchant<br/>Order batal / Kompensasi]) --> WF4[WF4 Approval Refund / Voucher<br/>Minta Approval Finance<br/>via Tombol Telegram<br/>Baru eksekusi ke Payment API]
+    WF2 --- DB[(PostgreSQL<br/>Database h8mart<br/>core.* + ops.*<br/>+ dead_letter)]
+    WF1 -. gagal .-> WF5[WF5 Error Handler<br/>+ Dead-Letter<br/>Merchant gagal diisolasi<br/>di dead_letter status open<br/>Alert ke Tim Ops Telegram<br/>+ Heartbeat ke Pushgateway]
     linkStyle default stroke-width:3px
     classDef navy fill:#1C4587,stroke:#1C4587,color:#FFFFFF
     classDef orange fill:#F06634,stroke:#F06634,color:#FFFFFF
