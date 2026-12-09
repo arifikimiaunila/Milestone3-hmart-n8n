@@ -1,0 +1,132 @@
+{
+  "name": "w2-merchant-data-tools",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "5188ffc2-7dbb-4212-972a-8b7a867c3c3f",
+        "instructions": "H8Mart merchant data tools. 3 tools read-only untuk KPI, alasan batal, dan status stok per merchant.\nGunakan merchant_id dan date (YYYY-MM-DD) dari hari_data_terakhir.\n"
+      },
+      "type": "@n8n/n8n-nodes-langchain.mcpTrigger",
+      "typeVersion": 2.1,
+      "position": [
+        -208,
+        -160
+      ],
+      "id": "e9605d01-c63f-4623-962a-b45bcf6cc0cc",
+      "name": "MCP Server Trigger",
+      "webhookId": "5188ffc2-7dbb-4212-972a-8b7a867c3c3f"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "WITH p AS (\n  SELECT\n    COALESCE(\n      CASE\n        WHEN BTRIM('{{ $json.tanggal_data ?? $json.hari_data_terakhir ?? \"\" }}') ~ '^\\d{4}-\\d{2}-\\d{2}$'\n        THEN BTRIM('{{ $json.tanggal_data ?? $json.hari_data_terakhir ?? \"\" }}')::date\n      END,\n      (SELECT hari_data_terakhir FROM core.data_info LIMIT 1)\n    ) AS tanggal,\n    COALESCE(\n      NULLIF(\n        BTRIM(regexp_replace('{{ $json.merchant_id ?? \"\" }}', '^\\s*(undefined|null|nan)\\s*$', '', 'i')),\n        ''\n      ),\n      ''\n    ) AS merchant_id\n)\nSELECT\n  o.merchant_id,\n  p.tanggal AS tanggal,\n  COUNT(*) AS total_order,\n  COUNT(*) FILTER (WHERE o.status = 'delivered') AS delivered_order,\n  COUNT(*) FILTER (WHERE o.status = 'cancelled') AS cancelled_order,\n  COUNT(*) FILTER (WHERE o.status = 'failed') AS failed_order,\n  ROUND(100.0 * COUNT(*) FILTER (WHERE o.status = 'cancelled') / NULLIF(COUNT(*), 0), 2) AS cancel_rate_pct,\n  COALESCE(SUM(o.total_amount) FILTER (WHERE o.status = 'delivered'), 0) AS gmv_delivered,\n  ROUND(\n    100.0 * COUNT(*) FILTER (WHERE d.actual_minutes <= d.promised_minutes)\n    / NULLIF(COUNT(*) FILTER (WHERE d.actual_minutes IS NOT NULL), 0),\n    2\n  ) AS sla_ontime_pct,\n  ROUND(AVG(d.actual_minutes), 1) AS avg_delivery_minutes,\n  COUNT(*) FILTER (WHERE d.actual_minutes > d.promised_minutes) AS late_deliveries\nFROM core.orders o\nLEFT JOIN core.deliveries d ON d.order_id = o.order_id\nCROSS JOIN p\nWHERE o.order_date = p.tanggal\n  AND (p.merchant_id = '' OR o.merchant_id = p.merchant_id)\nGROUP BY o.merchant_id, p.tanggal\nORDER BY cancelled_order DESC;\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgresTool",
+      "typeVersion": 2.9,
+      "position": [
+        -112,
+        48
+      ],
+      "id": "910953d0-e68e-41b6-ae48-c67331d02b31",
+      "name": "Tool KPI Merchant",
+      "credentials": {
+        "postgres": {
+          "id": "sP8WLLaej30IstZq",
+          "name": "Postgres account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT\n  o.cancel_reason AS cancel_reason,\n  COUNT(*) AS jumlah\nFROM core.orders o\nWHERE o.merchant_id = '{{ $json.merchant_id || $json.body?.merchant_id || 'M003' }}'\n  AND o.status IN ('cancelled', 'failed', 'batal')\nGROUP BY o.cancel_reason\nORDER BY jumlah DESC;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgresTool",
+      "typeVersion": 2.9,
+      "position": [
+        -288,
+        32
+      ],
+      "id": "460367c5-2c53-4395-99cd-1f5074f13c95",
+      "name": "Tool Alasan Batal",
+      "credentials": {
+        "postgres": {
+          "id": "sP8WLLaej30IstZq",
+          "name": "Postgres account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "WITH f AS (\n  SELECT\n    NULLIF(NULLIF(BTRIM('{{ $json.merchant_id ?? \"\" }}'), ''), 'undefined') AS merchant_id\n)\nSELECT\n  s.merchant_id,\n  s.product_id, p.sku, p.name AS product_name, p.category,\n  s.qty, s.synced_at,\n  CASE WHEN s.qty = 0 THEN 'habis'\n       WHEN s.qty <= 5 THEN 'menipis'\n       ELSE 'aman' END AS status_stok\nFROM core.merchant_stock s\nJOIN core.products p USING (product_id), f\nWHERE s.merchant_id = f.merchant_id\nORDER BY s.qty ASC\nLIMIT 50;\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgresTool",
+      "typeVersion": 2.9,
+      "position": [
+        32,
+        80
+      ],
+      "id": "4f48ac08-8527-4821-8021-855e2b30641f",
+      "name": "Tool Status Stok",
+      "credentials": {
+        "postgres": {
+          "id": "uSHtDqKdXnRQz34J",
+          "name": "Postgres account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Tool KPI Merchant": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tool Alasan Batal": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tool Status Stok": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "eec94cff-8653-48b4-8ccc-6f29c050f3c4",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d9037ffe41184eccdaf12c446bd9152c9f29f44ef529037b798e43621619d71d"
+  },
+  "nodeGroups": [],
+  "id": "hQnV3e9m6AvPRsCk",
+  "tags": []
+}

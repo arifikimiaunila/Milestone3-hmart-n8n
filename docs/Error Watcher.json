@@ -1,0 +1,217 @@
+{
+  "name": "Error Watcher",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "e667972e-52a7-4084-bdbd-778a567b6fde",
+      "name": "Error Trigger",
+      "retryOnFail": false,
+      "notesInFlow": true,
+      "alwaysOutputData": false,
+      "executeOnce": false,
+      "notes": "Awal pengawas eror"
+    },
+    {
+      "parameters": {
+        "chatId": "-1005641311002",
+        "text": "=🚨 ALERT n8n ERROR - TIM OPS  Workflow: {{ $('Error Trigger').item.json.workflow.name }} Node Error: {{ $('Error Trigger').item.json.error.node }} Pesan Error: {{ $('Error Trigger').item.json.error.message }} Waktu: {{ $now }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        336,
+        0
+      ],
+      "id": "de544574-d374-4ef6-bab0-2c0785a2e705",
+      "name": "Send a text message",
+      "webhookId": "c7e29a13-b89e-4be0-82ef-2a6c41f3fb7e",
+      "credentials": {
+        "telegramApi": {
+          "id": "6MRM7zVnUMiqHwkJ",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://mock-api:8080/notify",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Api-Key",
+              "value": "h8mart-mock-key"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "workflow",
+              "value": "={{ $('Susun Pesan Alert').item.json.nama_workflow }}"
+            },
+            {
+              "name": "error",
+              "value": "={{ $('Susun Pesan Alert').item.json.pesan_error }}"
+            },
+            {
+              "name": "telegram_message_id",
+              "value": "={{ $json.result.message_id }}"
+            },
+            {
+              "name": "telegram_chat_id",
+              "value": "={{ $json.result.chat.id }}"
+            },
+            {
+              "name": "chat_title",
+              "value": "={{ $json.result.chat.title }}"
+            },
+            {
+              "name": "text",
+              "value": "={{ $('Susun Pesan Alert').item.json.text }}"
+            },
+            {
+              "name": "status",
+              "value": "alert_terkirim_ke_tim_ops"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        528,
+        0
+      ],
+      "id": "ecdab2ec-c552-4c86-9ecb-b1681ed6a82d",
+      "name": "Tinggalkan jejak"
+    },
+    {
+      "parameters": {
+        "language": "pythonNative",
+        "pythonCode": "CHAT_ID_TIM_OPS = \"-1005641311002\"\n\nfor item in _items:\n    data = item[\"json\"]\n    workflow = data.get(\"workflow\", {})\n    error = data.get(\"error\", {})\n\n    nama_workflow = workflow.get(\"name\", \"Unknown Workflow\")\n    workflow_id = workflow.get(\"id\", \"-\")\n\n    pesan_error = error.get(\"message\", \"Tidak ada pesan error\")\n    node_error = error.get(\"node\", \"Unknown Node\")\n    detail_error = error.get(\"description\", \"\")\n    text_alert = (\n        \"🚨 ALERT n8n ERROR - TIM OPS\\n\"\n        \"\\n\"\n        f\"Workflow: {nama_workflow}\\n\"\n        f\"Workflow ID: {workflow_id}\\n\"\n        f\"Node Error: {node_error}\\n\"\n        f\"Pesan Error: {pesan_error}\\n\"\n    )\n\n    if detail_error:\n        text_alert += f\"Detail: {detail_error}\\n\"\n\n    text_alert += \"\\nCek n8n segera!\"\n    item[\"json\"][\"chat_id\"] = CHAT_ID_TIM_OPS\n    item[\"json\"][\"text\"] = text_alert\n    item[\"json\"][\"pesan_error\"] = pesan_error\n    item[\"json\"][\"nama_workflow\"] = nama_workflow\n    item[\"json\"][\"node_error\"] = node_error\n    item[\"json\"][\"my_new_field\"] = 1\n    item[\"json\"][\"myNewField\"] = 1\n\nreturn _items"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        160,
+        0
+      ],
+      "id": "2d50f810-ebbc-472d-99dc-bed012679eb7",
+      "name": "Susun Pesan Alert",
+      "notes": "Buat pesan eror"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://hkdk.events/bbjn7eka43bih6",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "workflow",
+              "value": "={{ $('Susun Pesan Alert').item.json.nama_workflow }}"
+            },
+            {
+              "name": "error",
+              "value": "={{ $('Susun Pesan Alert').item.json.pesan_error }}"
+            },
+            {
+              "name": "telegram_message_id",
+              "value": "={{ $json.result.message_id }}"
+            },
+            {
+              "name": "telegram_chat_id",
+              "value": "={{ $json.result.chat.id }}"
+            },
+            {
+              "name": "chat_title",
+              "value": "={{ $json.result.chat.title }}"
+            },
+            {
+              "name": "text",
+              "value": "={{ $('Susun Pesan Alert').item.json.text }}"
+            },
+            {
+              "name": "status",
+              "value": "alert_terkirim_ke_tim_ops"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        528,
+        144
+      ],
+      "id": "5f3daf81-0ab4-4e7c-9b24-b8243327bbdf",
+      "name": "Note Hookdeck"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Susun Pesan Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a text message": {
+      "main": [
+        [
+          {
+            "node": "Tinggalkan jejak",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Note Hookdeck",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Susun Pesan Alert": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "1070cda6-e770-4e45-b7bc-d863cd515d07",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d9037ffe41184eccdaf12c446bd9152c9f29f44ef529037b798e43621619d71d"
+  },
+  "nodeGroups": [],
+  "id": "IUnd0zU1eDzrawBl",
+  "tags": []
+}
