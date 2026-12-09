@@ -47,4 +47,4 @@ Opsi yang dipilih dan alasannya (dua alasan teknis atau bisnis, dan satu syarat 
 
 | Bukti | File |
 | --- | --- |
-| | |
+|https deploy |(https://github.com/arifikimiaunila/Milestone3-hmart-n8n/blob/main/evidence/deploy/n8n%20https.png) |
