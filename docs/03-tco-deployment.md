@@ -48,3 +48,13 @@ Opsi yang dipilih dan alasannya (dua alasan teknis atau bisnis, dan satu syarat 
 | Bukti | File |
 | --- | --- |
 |https deploy |(https://github.com/arifikimiaunila/Milestone3-hmart-n8n/blob/main/evidence/deploy/n8n%20https.png) |
+|docker ps|(https://github.com/arifikimiaunila/Milestone3-hmart-n8n/blob/main/evidence/deploy/Deploy.png)|
+|WF1-15 menit|(https://github.com/arifikimiaunila/Milestone3-hmart-n8n/blob/main/evidence/wf1/WF1-15.png)|
+|WF1-07.00|(https://github.com/arifikimiaunila/Milestone3-hmart-n8n/blob/main/evidence/wf1/WF1-07.00.png)|
+|WF1-Order|(https://github.com/arifikimiaunila/Milestone3-hmart-n8n/blob/main/evidence/wf1/WF1-Order.png)|
+|WF2|(https://github.com/arifikimiaunila/Milestone3-hmart-n8n/blob/main/evidence/wf2/WF2-1.png)|
+|WF3-Telegram|(https://github.com/arifikimiaunila/Milestone3-hmart-n8n/blob/main/evidence/wf3/WF3-Telegram.png)|
+|WF3-Telegram Merchant AI|(https://github.com/arifikimiaunila/Milestone3-hmart-n8n/blob/main/evidence/wf3/WF3-AI%20Agent.png)|
+|WF4|(https://github.com/arifikimiaunila/Milestone3-hmart-n8n/blob/main/evidence/wf4/WF-4%20Workflow.png)|
+|WF5|(https://github.com/arifikimiaunila/Milestone3-hmart-n8n/blob/main/evidence/wf5/WF5-Error%20Watcher.png)|
+
