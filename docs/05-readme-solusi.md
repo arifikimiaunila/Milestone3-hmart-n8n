@@ -1,4 +1,4 @@
-# H8Mart Quick-Commerce Ops · Arif Irawan
+# H8Mart Quick-Commerce Ops · [Nama Kalian]
 
 > Template README solusi (final). Isi langsung berkas ini; `README.md` soal di root tidak diubah.
 > README harus cukup bagi penilai untuk menjalankan dan memverifikasi solusi tanpa bertanya.
@@ -19,7 +19,7 @@ config:
       bottom: 12
 ---
 flowchart LR
-    A([Schedule Trigger<br/>Tiap 15 Menit<br/>Jadwal Sinkron 15 Menit]) --> B[WF1 Sinkron<br/>Tarik Merchant Stock API<br/>+ Payment API<br/>Simpan ke PostgreSQL]
+    A([ISI]) --> B[ISI]
     linkStyle default stroke-width:3px
     classDef navy fill:#1C4587,stroke:#1C4587,color:#FFFFFF
     classDef orange fill:#F06634,stroke:#F06634,color:#FFFFFF
@@ -192,5 +192,80 @@ Batasan:
 ## 7. Struktur Repo
 
 ```text
-(isi dengan tree repo kalian)
-```
+Milestone3-hmart-n8n/
+├── .env.example
+├── LICENSE
+├── README.md
+├── assets/
+├── docs/
+│   ├── .gitkeep
+│   ├── 01-brd-process-map.md
+│   ├── 02-desain-solusi-roi.md
+│   ├── 03-tco-deployment.md
+│   ├── 04-readiness-checklist.md
+│   └── 05-readme-solusi.md
+├── evidence/
+│   ├── README.md
+│   ├── Heartbeat/
+│   │   └── Prometheus Heartbeat.png
+│   ├── deploy/
+│   │   ├── Deploy.png
+│   │   └── n8n https.png
+│   ├── telegram/
+│   │   ├── Tim CS.jpeg
+│   │   ├── Tim Finance.jpeg
+│   │   └── Tim Ops.jpeg
+│   ├── wf1/
+│   │   ├── WF1-07.00.png
+│   │   ├── WF1-15.png
+│   │   ├── WF1-Dead-Letter.png
+│   │   ├── WF1-Order.png
+│   │   ├── WF1-Order1.png
+│   │   ├── WF1-Order2.png
+│   │   ├── WF1-Order3.png
+│   │   ├── WF1-Order4.png
+│   │   ├── WF1-OrderUI.png
+│   │   ├── WF1-Stok.png
+│   │   └── WF1-Sync.png
+│   ├── wf2/
+│   │   ├── WF2-1.png
+│   │   ├── WF2-2.png
+│   │   └── WF2.png
+│   ├── wf3/
+│   │   ├── Eror di WF3.png
+│   │   ├── WF3-1.png
+│   │   ├── WF3-2.png
+│   │   ├── WF3-3.png
+│   │   ├── WF3-4.png
+│   │   ├── WF3-5.png
+│   │   ├── WF3-6.png
+│   │   ├── WF3-7.png
+│   │   ├── WF3-8.png
+│   │   ├── WF3-9.png
+│   │   ├── WF3-10.png
+│   │   ├── WF3-AI Agent.png
+│   │   └── WF3-Telegram.png
+│   ├── wf4/
+│   │   ├── WF-4 Workflow.png
+│   │   ├── WF4-1.png
+│   │   ├── WF4-2.png
+│   │   ├── WF4-3.png
+│   │   ├── WF4-4.png
+│   │   ├── WF4-5.png
+│   │   ├── WF4-6.png
+│   │   ├── WF4-Refund.png
+│   │   └── WF4.png
+│   └── wf5/
+│       ├── WF5-Error Watcher.png
+│       └── WF5.jpeg
+└── workflows/
+    ├── .gitkeep
+    ├── Error Watcher.json
+    ├── README.md
+    ├── w2-merchant-data-tools.json
+    ├── wf1-Order masuk.json
+    ├── wf1-Sinkron stok tiap 15 menit.json
+    ├── wf3-ai-merchant-assistant.json
+    ├── wf3-telegram.json
+    ├── wf4-compensation-refund.json
+    └── wtf1-Digest Ops 07.00 WIB.json
