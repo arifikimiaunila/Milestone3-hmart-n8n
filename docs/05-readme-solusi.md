@@ -26,7 +26,7 @@ flowchart LR
     classDef opt fill:none,stroke:#F06634,stroke-width:3px,stroke-dasharray:6 4
     class A orange
     class B navy
----
+'''
 
 ## 3. Daftar Workflow
 
